@@ -153,10 +153,20 @@ Para cerrar el docker-compose.yml presiona ctrl + O , ENTER , ctrl + X (debe ser
 docker compose up -d
 ~~~
 
-# 5. VERIFICAR
+
+# 5. Descargar n8n desde Docker Desktop
+
+![[Pasted image 20260625232301.png]]
+
+Le damos Pull 
+![[Pasted image 20260625232326.png]]
+
+Llamas al contenedor como gustes (ejemplo : n8n)
+
+![[Pasted image 20260625232804.png]]
+
+# 6. VERIFICAS LOS CONTENEDORES
 
 ~~~bash
 docker ps 
 ~~~
-
-
