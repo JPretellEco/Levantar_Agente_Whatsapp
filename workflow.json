@@ -1,0 +1,280 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Mensaje }}",
+        "options": {
+          "systemMessage": "Eres un psicólogo"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -224,
+        -320
+      ],
+      "id": "7a476187-94fd-4e36-95ec-73a0c1973d20",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -32
+      ],
+      "id": "dd339e22-f45e-4366-aeb5-453153988772",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "jtx9as6a4pLYOeAh",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "n8n_whatsapp",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        -256
+      ],
+      "id": "1bc89282-de47-44e0-9341-932b5dc40bc3",
+      "name": "Webhook",
+      "webhookId": "b55899a6-bea0-4438-9383-4610e387a878",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27871590-281c-4eb8-88ad-07e16cb3db12",
+              "name": "Instancia_whatsapp",
+              "value": "={{ $json.body.data.instanceId }}",
+              "type": "string"
+            },
+            {
+              "id": "bd16a41b-279d-4455-b763-635fb5ddbc8e",
+              "name": "Contacto",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "3c192a47-b946-463f-b1a5-4abb3d439b72",
+              "name": "Mensaje",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "2c126437-98b6-4896-9ef5-0f9487eafb60",
+              "name": "datetime",
+              "value": "={{ $json.body.date_time }}",
+              "type": "string"
+            },
+            {
+              "id": "19e28bbd-084a-438a-a0a9-c1ecf1dd3688",
+              "name": "Nombre_instancia",
+              "value": "={{ $json.body.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "bf81eb87-7dd4-481d-acd1-d0af239f9368",
+              "name": "ID_mensaje",
+              "value": "={{ $json.body.data.key.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -464,
+        -304
+      ],
+      "id": "fe7f9db2-56bf-43a7-bcf7-a4564c5662e9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "={{ $('Edit Fields').item.json.Nombre_instancia }}",
+        "remoteJid": "={{ $('Edit Fields').item.json.Contacto }}",
+        "messageId": "={{ $('Edit Fields').item.json.ID_mensaje }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        144,
+        -288
+      ],
+      "id": "4a0f61aa-b8f2-4562-8346-a3c899eeb8d7",
+      "name": "Marcar mensagens como lidas",
+      "credentials": {
+        "evolutionApi": {
+          "id": "CgkiZ0JRZrSsmR3g",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('Edit Fields').item.json.Nombre_instancia }}",
+        "remoteJid": "={{ $('Edit Fields').item.json.Contacto }}",
+        "messageText": "={{ $('AI Agent').item.json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        352,
+        -288
+      ],
+      "id": "16a28992-e21f-4f77-85be-ec39e534d4a5",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "CgkiZ0JRZrSsmR3g",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "integrations-api",
+        "operation": "evolution-bot",
+        "instanceName": "={{ $('Edit Fields').item.json.Nombre_instancia }}",
+        "resourceForEvolutionBot": "changeStatusEvolutionBot",
+        "evolutionBotId": "={{ $('Edit Fields').item.json.ID_mensaje }}",
+        "remoteJid": "={{ $('Edit Fields').item.json.Contacto }}",
+        "status": "closed"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -320
+      ],
+      "id": "6d9b0ef5-9108-4906-ac99-0e06bdf11711",
+      "name": "Evolution bot",
+      "credentials": {
+        "evolutionApi": {
+          "id": "CgkiZ0JRZrSsmR3g",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.Instancia_whatsapp }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        -80
+      ],
+      "id": "53e8e0b1-25c7-416d-96bd-1bdc9ac9dd00",
+      "name": "Simple Memory"
+    }
+  ],
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Marcar mensagens como lidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar mensagens como lidas": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto": {
+      "main": [
+        [
+          {
+            "node": "Evolution bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "57acd253cccc33bedb0ef11dc53924853a0444010d093e604723584bfe338f6a"
+  }
+}
