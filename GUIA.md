@@ -170,3 +170,5 @@ Llamas al contenedor como gustes (ejemplo : n8n)
 ~~~bash
 docker ps 
 ~~~
+
+<img width="1422" height="633" alt="image" src="https://github.com/user-attachments/assets/2c07c0fe-7d8b-401b-9680-973afa26cb1a" />
